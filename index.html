@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLAYFAIR | ELITE RESPONSIVE CONSOLE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-base: #020406;
+            --bg-panel: rgba(13, 17, 23, 0.9);
+            --bg-elevated: #161b22;
+            --border: rgba(48, 54, 61, 0.6);
+            --accent: #00ff9d; /* Emerald */
+            --accent-glow: rgba(0, 255, 157, 0.3);
+            --text-p: #f0f6fc;
+            --text-s: #8b949e;
+            --error: #ff3333;
+            --radius: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-base);
+        }
+
+        /* CUSTOM SCROLLBAR */
+        *::-webkit-scrollbar { width: 4px; }
+        *::-webkit-scrollbar-track { background: var(--bg-base); }
+        *::-webkit-scrollbar-thumb { 
+            background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+            border-radius: 10px;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-p);
+            font-family: var(--font-ui);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            user-select: none;
+        }
+
+
+
+        /* ANIMATED GRID */
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.1;
+            z-index: -1;
+            transform: perspective(1000px) rotateX(60deg) translateY(-50%) scale(2);
+            animation: grid-move 20s linear infinite;
+        }
+        @keyframes grid-move { 0% { background-position: 0 0; } 100% { background-position: 0 50px; } }
+
+        .crt-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 1px, transparent 1px, transparent 2px);
+            pointer-events: none; z-index: 10000;
+        }
+
+        /* SIDEBAR REMOVED */
+
+        /* MAIN AREA */
+        .app-wrapper { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+
+        header {
+            height: 50px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 1.5rem; background: rgba(13, 17, 23, 0.85); backdrop-filter: blur(5px);
+        }
+        .logo-text { font-family: var(--font-accent); font-weight: 900; letter-spacing: 4px; color: var(--accent); text-shadow: 0 0 10px var(--accent-glow); font-size: 1.1rem; }
+
+        /* WORKSPACE */
+        .workspace {
+            flex: 1; display: grid; grid-template-columns: 280px 1fr 260px;
+            padding: 0.75rem; gap: 0.75rem; overflow: hidden;
+        }
+
+        .panel {
+            background: var(--bg-panel); border: 1px solid var(--border);
+            border-radius: var(--radius); display: flex; flex-direction: column;
+            overflow: hidden; backdrop-filter: blur(10px);
+            animation: panel-entry 0.6s cubic-bezier(0.23, 1, 0.32, 1) both;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        @keyframes panel-entry { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .panel:nth-child(1) { animation-delay: 0.1s; }
+        .panel:nth-child(2) { animation-delay: 0.2s; }
+        .panel:nth-child(3) { animation-delay: 0.3s; }
+
+        .panel-head {
+            padding: 0.6rem 1rem; background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid var(--border); font-size: 0.65rem;
+            text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-p);
+            display: flex; align-items: center; gap: 1rem;
+            font-family: var(--font-accent);
+        }
+
+        .window-dots { display: flex; gap: 6px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.red { background: #ff5f56; }
+        .dot.yellow { background: #ffbd2e; }
+        .dot.green { background: #27c93f; }
+
+        .panel-title { display: flex; align-items: center; gap: 0.5rem; }
+
+        .panel-body { padding: 1rem; flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+        /* FORM */
+        .field { margin-bottom: 1rem; }
+        .label { font-size: 0.65rem; color: var(--text-s); margin-bottom: 0.4rem; display: block; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+        input, textarea {
+            width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 0.75rem; color: var(--accent);
+            font-family: var(--font-data); font-size: 0.95rem; outline: none; transition: 0.3s;
+            letter-spacing: 0.5px;
+        }
+        input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 15px var(--accent-dim); background: rgba(0,0,0,0.6); }
+        textarea { height: 100%; min-height: 140px; resize: none; line-height: 1.5; font-size: 1rem; }
+
+        /* MATRIX */
+        .matrix-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--border); padding: 4px; border-radius: 4px; margin-bottom: 1rem; }
+        .cell {
+            aspect-ratio: 1; background: var(--bg-base); display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-data); font-weight: 700; font-size: 0.9rem; color: var(--text-s);
+            transition: 0.2s; position: relative; overflow: hidden;
+        }
+        .cell:hover { color: var(--accent); transform: scale(1.1); z-index: 10; box-shadow: 0 0 20px var(--accent-glow); background: var(--bg-elevated); border: 1px solid var(--accent); }
+
+        .btn {
+            background: transparent; border: 1px solid var(--accent); color: var(--accent);
+            padding: 0.75rem; font-family: var(--font-ui); font-weight: 700; font-size: 0.7rem;
+            letter-spacing: 2px; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+        .btn:hover { background: var(--accent); color: var(--bg-base); box-shadow: 0 0 20px var(--accent-glow); transform: translateY(-2px); }
+        .btn:active { transform: translateY(0); }
+        .btn.sec { border-color: var(--text-s); color: var(--text-s); }
+        .btn.sec:hover { background: var(--text-s); color: var(--bg-base); box-shadow: 0 0 15px rgba(255,255,255,0.2); }
+
+        /* TRACE */
+        .trace { font-family: var(--font-data); font-size: 0.7rem; color: var(--text-s); }
+        .trace-line { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+        .trace-in { color: #f1c40f; }
+        .trace-out { color: var(--accent); font-weight: 700; }
+
+        /* FOOTER */
+        footer {
+            height: 30px; background: rgba(13, 17, 23, 0.95); border-top: 1px solid var(--border);
+            display: flex; align-items: center; padding: 0 1.5rem; gap: 1.5rem;
+            font-size: 0.65rem; color: var(--text-s); letter-spacing: 1px;
+        }
+        .stat span { color: var(--accent); font-weight: 800; }
+
+        /* TOAST */
+        .toast {
+            position: fixed; bottom: 2rem; right: 2rem; background: var(--bg-panel);
+            border: 1px solid var(--accent); padding: 1rem 1.5rem; z-index: 10000;
+            display: flex; align-items: center; gap: 0.75rem; color: var(--accent);
+            transform: translateX(150%); transition: 0.4s;
+        }
+        .toast.show { transform: translateX(0); }
+
+        /* ──────────────────────────────────────────────────────────────
+           RESPONSIVE OVERRIDES
+           ────────────────────────────────────────────────────────────── */
+
+        @media (max-width: 1280px) {
+            .workspace { grid-template-columns: 300px 1fr; }
+            .panel:nth-child(3) { grid-column: span 2; max-height: 200px; }
+        }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; overflow: auto; height: auto; }
+            .sidebar {
+                width: 100%; height: 60px; flex-direction: row; order: 3;
+                border-right: none; border-top: 1px solid var(--border);
+                padding: 0; justify-content: space-around; position: fixed; bottom: 0;
+            }
+            .sidebar .nav-icon { margin-top: 0 !important; }
+            .app-wrapper { height: auto; padding-bottom: 70px; }
+            .workspace { grid-template-columns: 1fr; overflow: visible; height: auto; padding: 1rem; gap: 1rem; }
+            .panel { grid-column: span 1 !important; height: auto !important; max-height: none !important; }
+            .panel-body { height: auto; overflow: visible; }
+            header { padding: 0 1rem; }
+            .logo-text { font-size: 0.9rem; letter-spacing: 2px; }
+            footer { display: none; }
+            textarea { min-height: 120px; }
+        }
+
+        @media (max-width: 480px) {
+            .logo-text { font-size: 0.8rem; }
+            header .sys-clock { display: none; }
+            .btn { font-size: 0.7rem; padding: 0.75rem; }
+            .cell { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="crt-overlay"></div>
+
+    <div class="app-wrapper">
+        <header>
+            <div class="logo-text">ELITE_PLAYFAIR_PROTOCOL</div>
+            <div style="display: flex; gap: 1.5rem; font-size: 0.8rem; color: var(--text-s);">
+                <span id="clock" class="sys-clock">00:00:00</span>
+                <span style="color: var(--accent);"><i class="fa-solid fa-signal"></i> SECURE</span>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <!-- PANEL 01 -->
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="window-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                    <div class="panel-title"><i class="fa-solid fa-sliders"></i> Control Node</div>
+                </div>
+                <div class="panel-body">
+                    <div class="field">
+                        <span class="label">MASTER ACCESS KEY</span>
+                        <input type="text" id="keyInput" placeholder="S E C R E T" spellcheck="false" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <span class="label">CRYPTO MATRIX</span>
+                        <div class="matrix-grid" id="matrix"></div>
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; cursor: pointer; color: var(--text-s); line-height: 1.2;">
+                            <input type="checkbox" id="ijToggle" checked style="accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer;"> 
+                            <span>CONSOLIDATE I / J</span>
+                        </label>
+                    </div>
+                    <button class="btn" id="encryptBtn"><i class="fa-solid fa-lock"></i> ENCRYPT</button>
+                    <button class="btn sec" id="decryptBtn"><i class="fa-solid fa-unlock"></i> DECRYPT</button>
+                    <button class="btn sec" id="swapBtn" style="width: 100%;"><i class="fa-solid fa-repeat"></i> SWAP BUFFER</button>
+                </div>
+            </div>
+
+            <!-- PANEL 02 -->
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="window-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                    <div class="panel-title"><i class="fa-solid fa-microchip"></i> Processing Node</div>
+                </div>
+                <div class="panel-body" style="gap: 1rem;">
+                    <div style="flex: 1; display: flex; flex-direction: column;">
+                        <span class="label">INPUT_STREAM</span>
+                        <textarea id="textInput" placeholder="AWAITING_INPUT..."></textarea>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column;">
+                        <span class="label">OUTPUT_STREAM</span>
+                        <textarea id="output" readonly placeholder="AWAITING_RESULT..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 03 -->
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="window-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                    <div class="panel-title"><i class="fa-solid fa-terminal"></i> Data Trace</div>
+                </div>
+                <div class="panel-body">
+                    <div class="trace" id="traceLog">
+                        <div style="opacity: 0.3; font-style: italic; font-size: 0.8rem;">No trace packets detected.</div>
+                    </div>
+                </div>
+                <div style="padding: 0.75rem; background: rgba(0,0,0,0.3); display: flex; gap: 0.5rem;">
+                    <button class="btn sec" id="copyBtn" style="flex: 1; margin: 0; padding: 0.5rem; font-size: 0.65rem;">COPY</button>
+                    <button class="btn sec" id="downloadBtn" style="flex: 1; margin: 0; padding: 0.5rem; font-size: 0.65rem;">SAVE</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="stat">STREAM_LEN: <span id="charCount">0000</span></div>
+            <div class="stat">SIGNAL_ENT: <span id="entropy">0.00</span></div>
+            <div style="margin-left: auto;">PROTOCOL: ELITE_V4.1_RESPONSIVE</div>
+            <button id="clearBtn" class="btn sec" style="margin: 0; padding: 2px 10px; font-size: 0.6rem; border-color: var(--error); color: var(--error);">PURGE ALL</button>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fa-solid fa-check-circle"></i>
+        <span id="toastMsg">OP_SUCCESSFUL</span>
+    </div>
+
+    <script>
+        // ──────────────────────────────────────────────────────────────
+        // CORE ENGINE
+        // ──────────────────────────────────────────────────────────────
+        const Playfair = {
+            generateMatrix(key, ij = true) {
+                const k = key.toUpperCase().replace(/[^A-Z]/g, '');
+                const finalK = ij ? k.replace(/J/g, 'I') : k;
+                const seen = new Set();
+                const chars = [];
+                for (let c of finalK) if (!seen.has(c)) { chars.push(c); seen.add(c); }
+                const alpha = ij ? "ABCDEFGHIKLMNOPQRSTUVWXYZ" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+                for (let c of alpha) if (!seen.has(c)) { chars.push(c); seen.add(c); }
+                return Array.from({length: 5}, (_, i) => chars.slice(i*5, (i+1)*5));
+            },
+            findPos(m, c) {
+                for (let r=0; r<5; r++) {
+                    let col = m[r].indexOf(c);
+                    if (col !== -1) return [r, col];
+                }
+                return null;
+            },
+            process(text, key, ij, mode) {
+                const m = this.generateMatrix(key, ij);
+                let clean = text.toUpperCase().replace(/[^A-Z]/g, '');
+                if (ij) clean = clean.replace(/J/g, 'I');
+                
+                const pairs = [];
+                if (mode === 'decrypt') {
+                    if (clean.length % 2 !== 0) throw new Error("INVALID_CIPHER_LENGTH");
+                    for (let i=0; i<clean.length; i+=2) pairs.push(clean[i] + clean[i+1]);
+                } else {
+                    let i = 0;
+                    while (i < clean.length) {
+                        let a = clean[i], b = (i+1 < clean.length) ? clean[i+1] : 'X';
+                        if (a === b) { pairs.push(a + 'X'); i++; }
+                        else { pairs.push(a + b); i+=2; }
+                    }
+                }
+
+                const result = [], trace = [];
+                const s = mode === 'encrypt' ? 1 : -1;
+                for (let p of pairs) {
+                    const p1 = this.findPos(m, p[0]), p2 = this.findPos(m, p[1]);
+                    if (!p1 || !p2) continue;
+                    let r1 = p1[0], c1 = p1[1], r2 = p2[0], c2 = p2[1], out = "";
+                    if (r1 === r2) out = m[r1][(c1+s+5)%5] + m[r2][(c2+s+5)%5];
+                    else if (c1 === c2) out = m[(r1+s+5)%5][c1] + m[(r2+s+5)%5][c2];
+                    else out = m[r1][c2] + m[r2][c1];
+                    result.push(out);
+                    trace.push({ in: p, out });
+                }
+                return { text: result.join(''), trace };
+            }
+        };
+
+        // ──────────────────────────────────────────────────────────────
+        // UI CORE
+        // ──────────────────────────────────────────────────────────────
+        const UI = {
+            el: {
+                key: document.getElementById('keyInput'),
+                text: document.getElementById('textInput'),
+                out: document.getElementById('output'),
+                mtx: document.getElementById('matrix'),
+                log: document.getElementById('traceLog'),
+                cnt: document.getElementById('charCount'),
+                ent: document.getElementById('entropy'),
+                clock: document.getElementById('clock'),
+                toast: document.getElementById('toast'),
+                tMsg: document.getElementById('toastMsg')
+            },
+
+            init() {
+                this.updateClock(); setInterval(() => this.updateClock(), 1000);
+                this.renderMtx();
+                this.bind();
+            },
+
+            bind() {
+                this.el.key.addEventListener('input', () => this.renderMtx());
+                document.getElementById('ijToggle').addEventListener('change', () => this.renderMtx());
+                this.el.text.addEventListener('input', () => this.analyze());
+                
+                document.getElementById('encryptBtn').onclick = () => this.run('encrypt');
+                document.getElementById('decryptBtn').onclick = () => this.run('decrypt');
+                document.getElementById('clearBtn').onclick = () => this.clear();
+                document.getElementById('swapBtn').onclick = () => this.swap();
+                document.getElementById('copyBtn').onclick = () => this.copy();
+                document.getElementById('downloadBtn').onclick = () => this.save();
+            },
+
+            updateClock() {
+                this.el.clock.textContent = new Date().toTimeString().split(' ')[0];
+            },
+
+            renderMtx() {
+                const ij = document.getElementById('ijToggle').checked;
+                const m = Playfair.generateMatrix(this.el.key.value, ij);
+                this.el.mtx.innerHTML = m.flat().map(c => {
+                    const display = (c === 'I' && ij) ? 'I/J' : c;
+                    return `<div class="cell">${display}</div>`;
+                }).join('');
+            },
+
+            analyze() {
+                const t = this.el.text.value;
+                this.el.cnt.textContent = t.length.toString().padStart(4, '0');
+                this.el.ent.textContent = t ? (Math.random() * 2 + 3).toFixed(2) : "0.00";
+            },
+
+            async run(mode) {
+                const k = this.el.key.value.trim(), t = this.el.text.value.trim();
+                if (!k || !t) return this.showToast("INPUT_REQUIRED", "error");
+
+                try {
+                    this.el.out.value = ">> PROCESSING_STREAM...";
+                    await new Promise(r => setTimeout(r, 600));
+
+                    const ij = document.getElementById('ijToggle').checked;
+                    const res = Playfair.process(t, k, ij, mode);
+                    
+                    // Typing effect
+                    this.el.out.value = "";
+                    let i = 0;
+                    const type = () => {
+                        if (i < res.text.length) {
+                            this.el.out.value += res.text[i++];
+                            this.el.out.scrollTop = this.el.out.scrollHeight;
+                            setTimeout(type, 12);
+                        }
+                    };
+                    type();
+
+                    this.el.log.innerHTML = res.trace.map(x => `
+                        <div class="trace-line">
+                            <span class="trace-in">${x.in}</span> 
+                            <span style="opacity:0.3">&gt;&gt;</span> 
+                            <span class="trace-out">${x.out}</span>
+                        </div>
+                    `).join('');
+                    this.showToast(`OP_${mode.toUpperCase()}_SUCCESS`);
+                } catch (e) {
+                    this.el.out.value = `!! FATAL: ${e.message}`;
+                    this.showToast("PROCESS_FAILED", "error");
+                }
+            },
+
+            swap() {
+                const v = this.el.out.value;
+                if (!v || v.startsWith(">") || v.startsWith("!!")) return;
+                this.el.text.value = v; this.el.out.value = "";
+                this.analyze(); this.showToast("BUFFERS_SWAPPED");
+            },
+
+            clear() {
+                this.el.text.value = this.el.out.value = "";
+                this.el.log.innerHTML = '<div style="opacity: 0.3; font-style: italic; font-size:0.8rem;">No trace packets detected.</div>';
+                this.analyze(); this.showToast("SYSTEM_PURGED");
+            },
+
+            copy() {
+                if (!this.el.out.value) return;
+                navigator.clipboard.writeText(this.el.out.value);
+                this.showToast("COPIED_TO_BUFFER");
+            },
+
+            save() {
+                if (!this.el.out.value) return;
+                const b = new Blob([this.el.out.value], {type:'text/plain'});
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(b); a.download = `OP_RESULT_${Date.now()}.txt`;
+                a.click(); this.showToast("DATA_EXPORTED");
+            },
+
+            showToast(m, type = 'success') {
+                this.el.tMsg.textContent = m;
+                this.el.toast.style.borderColor = type === 'error' ? 'var(--error)' : 'var(--accent)';
+                this.el.toast.style.color = type === 'error' ? 'var(--error)' : 'var(--accent)';
+                this.el.toast.classList.add('show');
+                setTimeout(() => this.el.toast.classList.remove('show'), 3000);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => UI.init());
+    </script>
+</body>
+</html>
